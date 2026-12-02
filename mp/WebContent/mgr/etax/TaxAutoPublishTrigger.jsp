@@ -6,6 +6,7 @@
 <%@ page import="kr.co.mp.mptax.InvoiceDAO" %>
 <%@ page import="kr.co.mp.mptax.InvoiceVO" %>
 <%@ page import="kr.co.mp.mptax.TaxPublishBean" %>
+<%@ page import="kr.co.mp.mptax.TaxPublish" %>
 <%
 // 서버 내 cron -> curl 로 호출되는 세금계산서 자동발행 트리거.
 // 로그인 세션이 없는 호출이므로 ManagerLoginCheck.jsp를 include하지 않고,
@@ -38,5 +39,13 @@ TaxPublishBean.PublishResult result = new TaxPublishBean().publish(billSeqs);
 
 logger.info("TaxAutoPublishTrigger 완료 - 대상=" + billSeqs.length + ", 성공=" + result.successCount + ", 실패=" + result.failCount);
 
-out.print("OK - target=" + billSeqs.length + ", success=" + result.successCount + ", fail=" + result.failCount);
+int intCyclnAdded = -1;
+try {
+  intCyclnAdded = TaxPublish.runCycln();
+  logger.info("TaxAutoPublishTrigger 싸이클론 발행대기 등록 - " + intCyclnAdded + "건");
+} catch (Exception e) {
+  logger.error("TaxAutoPublishTrigger 싸이클론 발행대기 등록 실패 - " + e.toString());
+}
+
+out.print("OK - target=" + billSeqs.length + ", success=" + result.successCount + ", fail=" + result.failCount + ", cyclnAdded=" + intCyclnAdded);
 %>

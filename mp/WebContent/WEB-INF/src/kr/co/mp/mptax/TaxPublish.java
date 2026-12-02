@@ -122,4 +122,61 @@ public class TaxPublish {
     return intResult; // NUMBER OF ISSUES
   }
 
+  /**
+   * 싸이클론 MP수수료 세금계산서 발행대기 등록. 세금계산서 자동발행 cron 이 부른다.
+   * 대상은 CYCLN_BILL_TARGET_PROC 가 고른다(결제완료, 구매기업, CL100.FEE_AMT 세액포함, TAX_BILL_YN 미처리).
+   *
+   * @return 등록한 건수
+   */
+  public static int runCycln() {
+    int intResult = 0;
+    for (BillReceiverVO r : new InvoiceDAO().CYCLN_BILL_TARGET_PROC()) {
+      if (r.CPY_ID<=0) continue;
+      InvoiceVO vo = new InvoiceVO();
+      vo.intIssueDirection = 1; //1-정발행
+      vo.intInvoiceType    = 1; //1-세금계산서
+      vo.intTaxType        = 1; //1-과세
+      vo.intPurposeType    = r.PURPOSE_TYPE; //1-영수
+      vo.intTaxCalcType    = 2; //2-절사
+      vo.strModifyCode     = "";
+      vo.strAmountTotal    = StrUtil.extractInteger(r.MPFEE_SUPPLYAMT);
+      vo.strTaxTotal       = StrUtil.extractInteger(r.MPFEE_TAXAMT);
+      vo.strTotalAmount    = StrUtil.extractInteger(r.MPFEE_TOTALAMT);
+      vo.strCash           = "0";
+      vo.strWriteDate      = DateTimeUtil.getCurrentDate(""); // 일반 거래 자동발행과 같이 오늘
+      vo.strSerialNum      = "";
+      vo.strToBizNo        = StrUtil.nvl(r.CPY_BUSINESS_NO);
+      vo.strToCorpNm       = StrUtil.nvl(r.CPY_NAME);
+      vo.strToCeo          = StrUtil.nvl(r.CPY_CEO_NAME);
+      vo.strToManager      = StrUtil.nvl(r.MPTAX_USER_NM, "담당자");
+      vo.strToAddr         = StrUtil.nvl(r.CPY_ADDR) + " " + StrUtil.nvl(r.CPY_ADDR2);
+      vo.strToBizType      = StrUtil.nvl(r.BUSINESS_TYPE);
+      vo.strToBizClass     = StrUtil.nvl(r.INDUSTRY);
+      vo.strToTel          = "";
+      vo.strToEmail        = StrUtil.nvl(r.MPTAX_EMAIL);
+      vo.strRemark         = "";
+
+      ArrayList<InvoiceVO.TradeItem> arrTradeItem = new ArrayList<>();
+      InvoiceVO.TradeItem t = vo.new TradeItem();
+      t.strPurchaseExpiry = vo.strWriteDate;
+      t.strName = ConfigurationMgr.getInstance().getString("ETAX_ITEM_DEFAULT_NM") + " (" + r.CTNO + ")";
+      t.strInformation = "-";
+      t.strChargeableUnit = "1";
+      t.strUnitPrice = vo.strAmountTotal;
+      t.strAmount = vo.strAmountTotal;
+      t.strTax = vo.strTaxTotal;
+      t.strDescription = "";
+      arrTradeItem.add(t);
+
+      vo.BILL_SENDER_KEY = ConfigurationMgr.getInstance().getString("ETAX_SENDER_CODE");
+      vo.CTIDS   = "0";
+      vo.ORDERNO = r.CTNO;
+      vo.CPY_ID  = r.CPY_ID;
+      vo.REG_ID  = 0; // 시스템
+      vo.arrTradeItem = arrTradeItem;
+      if (new InvoiceDAO().T_BILL_CYCLN_ADD_PROC(vo) > 0) intResult++;
+    }
+    return intResult;
+  }
+
 }

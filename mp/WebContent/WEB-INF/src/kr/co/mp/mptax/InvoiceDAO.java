@@ -720,4 +720,108 @@ public class InvoiceDAO extends BaroBill {
     }
     return arr;
   }
+
+  /**
+   * 싸이클론 MP수수료 세금계산서 발행대기 등록. T_BILL_ADD_PROC 와 같은 값에 ORDERNO 를 더 넘긴다.
+   * @return 등록한 BILL_SEQ. 이미 등록된 거래이거나 실패하면 0
+   */
+  public int T_BILL_CYCLN_ADD_PROC(InvoiceVO vo) {
+    Connection conn = ConnectionMgr.getInstance().getConnetion();
+    WrapPreparedStatementUtil ps = null;
+    Logger logger = Logger.getLogger(this.getClass());
+    int intBillSeq = 0;
+    ResultSet rs = null;
+    try {
+      String query = "EXEC DBO.T_BILL_CYCLN_ADD_PROC ?";
+      for (int q=0; q<32; q++) {
+        query += ", ?";
+      }
+      ps = new WrapPreparedStatementUtil(conn, query);
+      int i = 1;
+      ps.setString(i++, vo.BILL_SENDER_KEY);
+      ps.setString(i++, vo.CTIDS);
+      ps.setInt(i++, vo.CPY_ID);
+      ps.setInt(i++, vo.REG_ID);
+      ps.setInt(i++, vo.intIssueDirection);
+      ps.setInt(i++, vo.intInvoiceType);
+      ps.setInt(i++, vo.intTaxType);
+      ps.setInt(i++, vo.intPurposeType);
+      ps.setString(i++, vo.strModifyCode);
+      ps.setString(i++, vo.strAmountTotal);
+      ps.setString(i++, vo.strTaxTotal);
+      ps.setString(i++, vo.strTotalAmount);
+      ps.setString(i++, vo.strWriteDate);
+      ps.setString(i++, super.cn);
+      ps.setString(i++, super.cnm);
+      ps.setString(i++, super.ceo);
+      ps.setString(i++, super.p_addr1);
+      ps.setString(i++, super.p_bizType);
+      ps.setString(i++, super.p_bizClass);
+      ps.setString(i++, super.p_memberName);
+      ps.setString(i++, super.p_email);
+      ps.setString(i++, vo.strToBizNo);
+      ps.setString(i++, vo.strToCorpNm);
+      ps.setString(i++, vo.strToCeo);
+      ps.setString(i++, vo.strToAddr);
+      ps.setString(i++, vo.strToBizType);
+      ps.setString(i++, vo.strToBizClass);
+      ps.setString(i++, vo.strToManager);
+      ps.setString(i++, vo.strToTel);
+      ps.setString(i++, vo.strToEmail);
+      ps.setString(i++, getItemXML(vo));
+      ps.setString(i++, vo.strRemark);
+      ps.setString(i++, vo.ORDERNO);
+      logger.debug(ps.getQueryString());
+      rs = ps.executeQuery();
+      while(rs.next()) {
+        intBillSeq = rs.getInt("RESULT");
+      }
+    } catch (Exception e) {
+      logger.error(ps.getQueryString());
+      logger.error(e.toString());
+    } finally {
+      ConnectionMgr.getInstance().closeConnection(conn, ps, rs);
+    }
+    return intBillSeq;
+  }
+
+  /** 싸이클론 MP수수료 세금계산서 발행대상. 결제취소된 거래의 발행대기 건 삭제도 같이 한다. CTNO 에 ORDERNO 가 담긴다. */
+  public ArrayList<BillReceiverVO> CYCLN_BILL_TARGET_PROC() {
+    Connection conn = ConnectionMgr.getInstance().getConnetion();
+    WrapPreparedStatementUtil ps = null;
+    Logger logger = Logger.getLogger(this.getClass());
+    ArrayList<BillReceiverVO> arr = new ArrayList<>();
+    ResultSet rs = null;
+    try {
+      ps = new WrapPreparedStatementUtil(conn, "EXEC DBO.CYCLN_BILL_TARGET_PROC");
+      logger.debug(ps.getQueryString());
+      rs = ps.executeQuery();
+      while(rs.next()) {
+        BillReceiverVO vo = new BillReceiverVO();
+        vo.CPY_ID = rs.getInt("CPY_ID");
+        vo.CTNO = StrUtil.nvl(rs.getString("CTNO"), "");
+        vo.TRADEDATE = StrUtil.nvl(rs.getString("TRADEDATE"), DateTimeUtil.getCurrentDate(""));
+        vo.MPFEE_SUPPLYAMT = StrUtil.nvl(rs.getString("MPFEE_SUPPLYAMT"), "0");
+        vo.MPFEE_TAXAMT = StrUtil.nvl(rs.getString("MPFEE_TAXAMT"), "0");
+        vo.MPFEE_TOTALAMT = StrUtil.nvl(rs.getString("MPFEE_TOTALAMT"), "0");
+        vo.CPY_NAME = StrUtil.nvl(rs.getString("CPY_NAME"), "");
+        vo.CPY_BUSINESS_NO = StrUtil.nvl(rs.getString("CPY_BUSINESS_NO"), "");
+        vo.CPY_CEO_NAME = StrUtil.nvl(rs.getString("CPY_CEO_NAME"), "");
+        vo.BUSINESS_TYPE = StrUtil.nvl(rs.getString("BUSINESS_TYPE"), "");
+        vo.INDUSTRY = StrUtil.nvl(rs.getString("INDUSTRY"), "");
+        vo.CPY_ADDR = StrUtil.nvl(rs.getString("CPY_ADDR"), "");
+        vo.CPY_ADDR2 = StrUtil.nvl(rs.getString("CPY_ADDR2"), "");
+        vo.MPTAX_USER_NM = StrUtil.nvl(rs.getString("MPTAX_USER_NM"), "");
+        vo.MPTAX_EMAIL = StrUtil.nvl(rs.getString("MPTAX_EMAIL"), "");
+        vo.PURPOSE_TYPE = rs.getInt("PURPOSE_TYPE");
+        arr.add(vo);
+      }
+    } catch (Exception e) {
+      logger.error(ps.getQueryString());
+      logger.error(e.toString());
+    } finally {
+      ConnectionMgr.getInstance().closeConnection(conn, ps, rs);
+    }
+    return arr;
+  }
 }

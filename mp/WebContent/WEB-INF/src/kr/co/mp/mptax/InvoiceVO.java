@@ -55,6 +55,7 @@ public class InvoiceVO {
     public String BILL_SENDER_KEY      ;
     public int    BILL_STATUS          ;
     public String CTIDS                ;
+    public String ORDERNO         = ""; // 싸이클론 매매계약번호. 싸이클론 건만 값이 있다
     public String ITEM_NM              ;
     public int    CPY_ID               ;
     public int    REG_ID               ;
