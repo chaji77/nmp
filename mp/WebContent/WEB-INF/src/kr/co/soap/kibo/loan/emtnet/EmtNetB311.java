@@ -114,32 +114,10 @@ public class EmtNetB311 extends Kibo_b311 {
             }
              
             //구매자금일때 세금계산서의 작성일 유효성 체크
-            List<Integer> koditFundPayIds = Arrays.asList(14, 104, 124);
-            
-            //작성일 31일 체크 은행
-            //List<String> chkBnkcd = Arrays.asList("HN","SB","KB","UR","BS","KE","KN","KU","SC");
-            List<String> chkBnkcd = Arrays.asList("HN","SB","KB","UR","BS","KE","KU","SC","TB","NH");
-            
-            //CT_BILL_MASTER INFO
-            String bill_dt = this.xmlB311VO.BILL_DT;
-            
-            if (koditFundPayIds.contains(this.xmlB311VO.PAY_ID)) {
-            	if ("KN".equalsIgnoreCase(this.xmlB311VO.BNK_CD) && this.xmlB311VO.PAY_ID == 14) {
-                    // 31일 체크하지 않음
-                } else {
-
-                if (Integer.parseInt(bill_dt) < Integer.parseInt(DateTimeUtil.diff(DateTimeUtil.getCurrentDate(""), -30))) {    //30 일 이전 
-                    if(chkBnkcd.contains(this.xmlB311VO.BNK_CD)){ //작성일 31일 체크 은행
-                        if (checkAfterAddOneDate(bill_dt, 30)==false) {
-                            return setErrorResponse(commonElement, "0094", "전자세금계산서 작성일자가 31일을 초과한 계산서입니다.");
-                        }
-                    } else {
-                        return setErrorResponse(commonElement, "0094", "전자세금계산서 작성일자가 31일을 초과한 계산서입니다.");
-                    }
-                }
+            if (isBillDateExpired(this.xmlB311VO.PAY_ID, this.xmlB311VO.BNK_CD, this.xmlB311VO.BILL_DT)) {
+                return setErrorResponse(commonElement, "0094", "전자세금계산서 작성일자가 31일을 초과한 계산서입니다.");
             }
-          }  
-        }                
+        }
 
         return commonElement;
     }
@@ -478,10 +456,30 @@ public class EmtNetB311 extends Kibo_b311 {
      * @param intDays
      * @return
      */
-    private boolean checkAfterAddOneDate(String strCheckDate, int intDays) {
+    /**
+     * 구매자금 세금계산서 작성일이 31일(은행 영업일 기준)을 초과했는지 확인한다.
+     * B311 전송 전과 매매계약 승인 전(TradeBean.confirm)에서 공통으로 사용한다.
+     *
+     * @param intPayId  결제수단
+     * @param strBnkCd  은행코드
+     * @param strBillDt 세금계산서 작성일(yyyyMMdd)
+     * @return 초과했으면 true
+     */
+    public static boolean isBillDateExpired(int intPayId, String strBnkCd, String strBillDt) {
+        List<Integer> kiboFundPayIds = Arrays.asList(14, 104, 124); // 구매자금
+        //List<String> chkBnkcd = Arrays.asList("HN","SB","KB","UR","BS","KE","KN","KU","SC");
+        List<String> chkBnkcd = Arrays.asList("HN","SB","KB","UR","BS","KE","KU","SC","TB","NH"); // 작성일 31일 체크 은행
+        if (!kiboFundPayIds.contains(intPayId)) return false;
+        if ("KN".equalsIgnoreCase(strBnkCd) && intPayId == 14) return false; // 31일 체크하지 않음
+        if (Integer.parseInt(strBillDt) >= Integer.parseInt(DateTimeUtil.diff(DateTimeUtil.getCurrentDate(""), -30))) return false; // 30일 이내
+        if (chkBnkcd.contains(strBnkCd)) return !checkAfterAddOneDate(strBillDt, 30);
+        return true;
+    }
+
+    private static boolean checkAfterAddOneDate(String strCheckDate, int intDays) {
         try {
-        
-            String bizdate = bean.GET_BIZ_DATE_PROC(strCheckDate, intDays, "XX", "");
+
+            String bizdate = new SoapCommonBean().GET_BIZ_DATE_PROC(strCheckDate, intDays, "XX", "");
             String nowdate = DateTimeUtil.getCurrentDate(""); // 20250101형식
         
             //DateTimeFormatter 정의

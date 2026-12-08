@@ -139,19 +139,30 @@ public class EmtNetB311 extends Kodit_B311 {
             }
             
             // RYAN-MIN (2025-03-28) : 세금계산서 작성일이 은행 결제신청마감일 기준을 초과하는지 검증(검증요망)
-            List<Integer> koditFundPayIds = Arrays.asList(4, 24, 54); // 구매자금
-            List<String> excludeBankAndPayCodes = Arrays.asList("HN____24", "KE____24","HN____104","KE____104","HN____124","KE____124"); // 구매자금 중에서도 예외인 은행
-            if (koditFundPayIds.contains(this.xmlB311VO.PAY_ID)) { // 구매자금이면
-               if (!excludeBankAndPayCodes.contains(this.xmlB311VO.BNK_CD + "____" + Integer.toString(this.xmlB311VO.PAY_ID))) { // 예외인 은행 및 결제수단이면
-                   String today   = DateTimeUtil.getCurrentDate("");
-                   String valDate = TradeBean.getPermittedDateOfTaxInvoice(StrUtil.extractInteger(this.xmlB311VO.BILL_DT), StrUtil.nvl(this.xmlB311VO.BNK_CD)); // 은행별 결제신청 마감일 가져옴
-                   if (Integer.parseInt(today) > Integer.parseInt(valDate)) { // 마감일 기준이 지났으면
-                       return setErrorResponse(commonElement, "0094", "(전자)세금계산서의 작성일이 은행의 결제신청 마감일 기준을 초과했습니다.");
-                   }
-               }
+            if (isBillDateExpired(this.xmlB311VO.PAY_ID, this.xmlB311VO.BNK_CD, this.xmlB311VO.BILL_DT)) {
+                return setErrorResponse(commonElement, "0094", "(전자)세금계산서의 작성일이 은행의 결제신청 마감일 기준을 초과했습니다.");
             }
         }
         return commonElement;
+    }
+
+    /**
+     * 구매자금 세금계산서 작성일이 은행 결제신청 마감일을 지났는지 확인한다.
+     * B311 전송 전과 매매계약 승인 전(TradeBean.confirm)에서 공통으로 사용한다.
+     *
+     * @param intPayId  결제수단
+     * @param strBnkCd  은행코드
+     * @param strBillDt 세금계산서 작성일(yyyyMMdd)
+     * @return 마감일이 지났으면 true
+     */
+    public static boolean isBillDateExpired(int intPayId, String strBnkCd, String strBillDt) {
+        List<Integer> koditFundPayIds = Arrays.asList(4, 24, 54); // 구매자금
+        List<String> excludeBankAndPayCodes = Arrays.asList("HN____24", "KE____24","HN____104","KE____104","HN____124","KE____124"); // 구매자금 중에서도 예외인 은행
+        if (!koditFundPayIds.contains(intPayId)) return false;
+        if (excludeBankAndPayCodes.contains(strBnkCd + "____" + Integer.toString(intPayId))) return false;
+        String today   = DateTimeUtil.getCurrentDate("");
+        String valDate = TradeBean.getPermittedDateOfTaxInvoice(StrUtil.extractInteger(strBillDt), StrUtil.nvl(strBnkCd)); // 은행별 결제신청 마감일
+        return Integer.parseInt(today) > Integer.parseInt(valDate);
     }
     
     

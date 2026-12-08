@@ -160,7 +160,12 @@ public class TradeBean {
         headerVo.SELLER_IP = strRemoteIP;
         headerVo.SELLER_APP_SGN_ID = String.valueOf(intSignSeq);
     }
-    
+
+    /********** CHECK TAX INVOICE DATE : 결제신청 마감일이 지난 세금계산서는 승인 전 차단(승인대기 상태 유지) ************/
+    if (this.isBillDateExpired(intCtId, headerVo)) {
+      return "{\"step\":\"abnormal\",\"msg\":\"전자세금계산서 작성일자가 31일을 초과하여 거래를 진행할 수 없습니다.\"}";
+    }
+
     /********** CHECH ABNORMAL TRANSACTION ************/
     AbnormalTransactionCheck abnormal = new AbnormalTransactionCheck();
     boolean start = abnormal.initialize(intCpyId, headerVo, arrItems);
@@ -188,6 +193,27 @@ public class TradeBean {
     /********** CONFIRM ************/
     CtHeaderVO vo = this.CT_HEADER_CONFIRM_PROC(intCtId, intCpyId, strLoginId, strRemoteIP, intSignSeq, strManagerYn, headerVo);
     return "SUCCESS____"+StrUtil.nvl(vo.STATUS)+"____"+StrUtil.nvl(vo.CONFIRM_SETTLE_YN);
+  }
+
+  /**
+   * 세금계산서 작성일이 은행 결제신청 마감일을 지났는지 확인한다.
+   * <pre>B311 전송 시와 같은 기준을 쓰기 위해 신보/기보별 EmtNetB311의 검증을 그대로 호출한다.
+   * 세금계산서 미첨부 건이나 작성일이 없는 건은 여기서 판단하지 않는다(B311에서 별도 오류 처리).</pre>
+   *
+   * @param intCtId  매매계약서아이디
+   * @param headerVo 매매계약서
+   * @return 마감일이 지났으면 true
+   */
+  private boolean isBillDateExpired(int intCtId, CtHeaderVO headerVo) {
+    if (StrUtil.nvl(headerVo.TAXAPPROVALNO).equals("")) return false;
+    if (!StrUtil.isOnlyNumeric(headerVo.PAY_ID)) return false;
+    String strBillDt = StrUtil.extractInteger(StrUtil.nvl(headerVo.BILL_DT));
+    if (strBillDt.length() != 8) return false;
+    int intPayId = Integer.parseInt(headerVo.PAY_ID);
+    String strFund = new kr.co.soap.controll.SoapCommonBean().GET_FUND_PROC(intCtId, "Y", 0); // B311 전송 시(EmtNetService)와 같은 방식으로 보증기관 판단
+    if ("KODIT".equals(strFund)) return kr.co.soap.kodit.loan.emtnet.EmtNetB311.isBillDateExpired(intPayId, headerVo.BNK_CD, strBillDt);
+    if ("KIBO".equals(strFund))  return kr.co.soap.kibo.loan.emtnet.EmtNetB311.isBillDateExpired(intPayId, headerVo.BNK_CD, strBillDt);
+    return false;
   }
   
   /* STATUS CHANGE LOGS */
