@@ -46,12 +46,16 @@ try {
   intTotalCnt = (arr.get(0)).TOTAL_CNT;
   String strCtIds = "";
   String strCtNos = "";
-  strTotalMpFee = arr.stream().map(vo -> StrUtil.nvl(vo.MPFEE_TOTALAMT)).filter(s -> !s.equals("")).mapToLong(Long::parseLong).sum() + "";
-  strTotalPayAmt = arr.stream().map(vo -> StrUtil.nvl(vo.TOTALCONTRACTAMT)).filter(s -> !s.equals("")).mapToLong(Long::parseLong).sum() + "";
+
+  long lngTotalMpFee = 0L, lngTotalPayAmt = 0L;
   for (CtHeaderVO v : arr) {
     strCtIds += ","+v.CTID;
     strCtNos += ","+v.CTNO;
+    if (!StrUtil.nvl(v.MPFEE_TOTALAMT).equals(""))   lngTotalMpFee  += Long.parseLong(StrUtil.nvl(v.MPFEE_TOTALAMT));
+    if (!StrUtil.nvl(v.TOTALCONTRACTAMT).equals("")) lngTotalPayAmt += Long.parseLong(StrUtil.nvl(v.TOTALCONTRACTAMT));
   }
+  strTotalMpFee  = lngTotalMpFee + "";
+  strTotalPayAmt = lngTotalPayAmt + "";
   if (strCtIds.length()>1) {
     strCtIds = strCtIds.substring(1);
     arrUnusuals = bean.UNUSUAL_TRANSACTION_LIST_BY_CTID_PROC(strCtIds, "Y");

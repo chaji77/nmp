@@ -247,6 +247,7 @@ public class CustomerDAO {
         vo.SALES_YYYY          = StrUtil.nvl(rs.getString("SALES_YYYY        ".trim()));
         vo.FEE_MOD_YN          = StrUtil.nvl(rs.getString("FEE_MOD_YN        ".trim()));
         vo.CPY_CEO_HP          = StrUtil.nvl(rs.getString("CPY_CEO_HP        ".trim()));
+        vo.CYCLN_AGREEYN       = StrUtil.nvl(rs.getString("CYCLN_AGREEYN     ".trim()));
       }
     } catch (Exception e) {
       logger.error(ps.getQueryString());
