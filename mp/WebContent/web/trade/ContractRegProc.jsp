@@ -62,7 +62,7 @@ while (enumeration.hasMoreElements()) {
 /********** CHECK SESSION ************/
 String csrf_token = StrUtil.nvl(request.getParameter("csrf_token"));
 if (!request.getMethod().equals("POST") || csrf_token.equals("") || !(StrUtil.nvl((String)session.getAttribute("csrf_token"))).equals(csrf_token)) {
-  out.print("{\"step\":\"session\",\"msg\":\"세선이 종료되었습니다. 다시 작성하십시오.\"}");
+  out.print("{\"step\":\"session\",\"msg\":\"세션이 종료되었습니다. 다시 작성하십시오.\"}");
   return;
 }
 

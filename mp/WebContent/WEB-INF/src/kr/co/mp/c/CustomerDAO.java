@@ -244,9 +244,9 @@ public class CustomerDAO {
         vo.SIGN_EXCLUDE_YN     = StrUtil.nvl(rs.getString("SIGN_EXCLUDE_YN   ".trim()));
         vo.CPY_MEMO            = "";
         vo.SELLER_CLEAR_YN     = StrUtil.nvl(rs.getString("SELLER_CLEAR_YN   ".trim()));
-        vo.FEE_MOD_YN           = StrUtil.nvl(rs.getString("FEE_MOD_YN        ".trim()));
+        vo.SALES_YYYY          = StrUtil.nvl(rs.getString("SALES_YYYY        ".trim()));
+        vo.FEE_MOD_YN          = StrUtil.nvl(rs.getString("FEE_MOD_YN        ".trim()));
         vo.CPY_CEO_HP          = StrUtil.nvl(rs.getString("CPY_CEO_HP        ".trim()));
-        vo.CYCLN_AGREEYN       = StrUtil.nvl(rs.getString("CYCLN_AGREEYN     ".trim()));
       }
     } catch (Exception e) {
       logger.error(ps.getQueryString());
@@ -353,7 +353,7 @@ public class CustomerDAO {
     ResultSet rs = null;
     ArrayList<CompanyVO> arr = new ArrayList<>();
     try {
-      ps = new WrapPreparedStatementUtil(conn, "EXEC DBO.COMPANY_SEARCH_PROC ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?;");
+      ps = new WrapPreparedStatementUtil(conn, "EXEC DBO.COMPANY_SEARCH_PROC ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?;");
       int i = 0;
       ps.setInt(   ++i, cvo.PAGE);
       ps.setInt(   ++i, cvo.ROW_CNT);
@@ -368,6 +368,7 @@ public class CustomerDAO {
       ps.setString(++i, StrUtil.nvl(cvo.CPY_GUBUN, "0"));
       ps.setInt(   ++i, Integer.parseInt(StrUtil.nvl(cvo.CST_ID, "0")));
       ps.setString(++i, StrUtil.nvl(cvo.PHONE, ""));
+      ps.setString(++i, StrUtil.nvl(cvo.CPY_ADDR, ""));
       logger.debug(ps.getQueryString());
       rs = ps.executeQuery();
       if (rs!=null) {
@@ -390,6 +391,7 @@ public class CustomerDAO {
           v.CPY_ADDR           = StrUtil.nvl(rs.getString("CPY_ADDR"));
           v.MPTAX_MONTH_USE_YN = StrUtil.nvl(rs.getString("MPTAX_MONTH_USE_YN"));
           v.FEE_MOD_YN         = StrUtil.nvl(rs.getString("FEE_MOD_YN"));
+          v.CPY_DISHONOR       = StrUtil.nvl(rs.getString("CPY_DISHONOR"));
           arr.add(v);
         }
       }
