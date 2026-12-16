@@ -154,12 +154,12 @@ public class TaxPublish {
       vo.strToBizClass     = StrUtil.nvl(r.INDUSTRY);
       vo.strToTel          = "";
       vo.strToEmail        = StrUtil.nvl(r.MPTAX_EMAIL);
-      vo.strRemark         = "";
+      vo.strRemark         = r.CTNO; // 비고 : 매매계약번호(ORDERNO)
 
       ArrayList<InvoiceVO.TradeItem> arrTradeItem = new ArrayList<>();
       InvoiceVO.TradeItem t = vo.new TradeItem();
       t.strPurchaseExpiry = vo.strWriteDate;
-      t.strName = ConfigurationMgr.getInstance().getString("ETAX_ITEM_DEFAULT_NM") + " (" + r.CTNO + ")";
+      t.strName = "B2B MP수수료[싸이클론]"; // 품목명 고정
       t.strInformation = "-";
       t.strChargeableUnit = "1";
       t.strUnitPrice = vo.strAmountTotal;
