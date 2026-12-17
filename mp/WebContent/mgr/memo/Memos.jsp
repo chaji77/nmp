@@ -8,8 +8,6 @@
 <%@ page import="kr.co.mp.common.CodeBean" %>
 <%@ page import="kr.co.mp.mgr.memo.MemoVO" %>
 <%@ page import="kr.co.mp.mgr.memo.MemoBean" %>
-<%@ page import="kr.co.mp.mgr.manager.ManagerVO" %>
-<%@ page import="kr.co.mp.mgr.manager.ManagerBean" %>
 <%@ include file="../ManagerLoginCheck.jsp" %>
 <%
 request.setCharacterEncoding("utf-8");
@@ -24,17 +22,12 @@ pvo.ROW_CNT     = 20;
 pvo.CPY_ID      = Integer.parseInt(StrUtil.nvl(request.getParameter("cid"), "0"));
 pvo.TO_USER_ID  = (strMyYn.equals("Y")) ? strManagerId : "";
 pvo.ACTIVE_DESC = StrUtil.nvl(request.getParameter("kw"), "");
-pvo.WRITE_ID    = StrUtil.nvl(request.getParameter("w"));
+pvo.USER_NM     = StrUtil.nvl(request.getParameter("wn")).trim();
 String strCpyNm = StrUtil.nvl(request.getParameter("cpy_nm"));
+String strWriterNmAttr = pvo.USER_NM.replaceAll("&", "&amp;").replaceAll("'", "&#39;").replaceAll("\"", "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 ArrayList<CodeVO> arrCodes = CodeBean.C_CODE_PROC("ACTIVE_MANAGEMENT.ACTIVE_KIND");
 ArrayList<MemoVO> arrMemos = new MemoBean().ACTIVE_MANAGEMENT_LIST_PROC(pvo);
-
-ManagerVO pmvo = new ManagerVO();
-pmvo.PAGE      = 1;
-pmvo.ROW_CNT   = 1000;
-pmvo.USER_NM   = "";
-ArrayList<ManagerVO> arrManager = new ManagerBean().M_MANAGER_LIST_PROC(pmvo);
 
 %>
 <%@ include file="../Header.jsp" %>
@@ -81,6 +74,7 @@ function choiceCompany(obj) {
   closePopup();
 }
 $(document).ready(function(){
+  _commentKw = document.frmSearch.kw.defaultValue; // 검색 실행된 검색어로 댓글 하이라이트
   $("a.magnify").on("click", function() {
     if ($("table.searchbox").is(":visible")) $("table.searchbox").slideUp();
     else $("table.searchbox").slideDown();
@@ -127,18 +121,7 @@ if (arrMemos!=null && arrMemos.size()>0) {
         </li>
         <li>
           <label>작성자</label>
-          <select name='w' onchange='goPage(1);'>
-            <option value=''>전체　　　　　　　　　</option>
-          <%
-          if (arrManager!=null && arrManager.size()>0) {
-            for (ManagerVO m : arrManager) {
-              out.print("<option value='"+m.LOGIN_ID+"'");
-              if (pvo.WRITE_ID.equals(m.LOGIN_ID)) out.print(" selected");
-              out.println(">"+m.USER_NM+"</option>");
-            }
-          }
-          %>
-          </select>
+          <input type='search' name='wn' placeholder='작성자' onchange='goPage(1);' value='<%=strWriterNmAttr%>' maxlength='20'>
         </li>
         <li>
           <label></label>
@@ -190,7 +173,7 @@ if (arrMemos!=null && arrMemos.size()>0) {
       }
     }
     String strDesc = HtmlWhiteListUtil.filter(t.ACTIVE_DESC).replaceAll("&quot;", "");
-    if (!pvo.ACTIVE_DESC.equals("")) strDesc = strDesc.replaceAll(pvo.ACTIVE_DESC, "<mark>"+pvo.ACTIVE_DESC+"</mark>");
+    if (!pvo.ACTIVE_DESC.equals("")) strDesc = strDesc.replace(pvo.ACTIVE_DESC,"<mark>"+pvo.ACTIVE_DESC+"</mark>");
     String toUser  = StrUtil.nvl(t.TO_USER_NM, "");
     if (!toUser.equals("")) toUser = "<span class='to'><i class='fa-solid fa-location-dot'></i> "+toUser+"</span> ";
 %>

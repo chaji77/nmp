@@ -201,8 +201,8 @@ public class MemoDAO {
         ps.setInt(++i, pvo.ROW_CNT);
         ps.setInt(++i, pvo.CPY_ID);
         ps.setString(++i, StrUtil.nvl(pvo.TO_USER_ID));
-        ps.setString(++i, StrUtil.cutString(pvo.ACTIVE_DESC, 50, ""));
-        ps.setString(++i,  StrUtil.nvl(pvo.WRITE_ID));
+        ps.setString(++i, StrUtil.cutString(StrUtil.nvl(pvo.ACTIVE_DESC).replace("\"", "").trim(), 50, ""));
+        ps.setString(++i, StrUtil.nvl(pvo.USER_NM).trim());
         logger.debug(ps.getQueryString());
         rs = ps.executeQuery();
         if (rs!=null) {

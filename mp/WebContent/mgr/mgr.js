@@ -70,6 +70,50 @@ function getFaxWindow(cid) {
   //
 }
 
+/*************************** COMMENTS **************************/
+function addComment(aid) {
+  closePopup();
+  $("#element_to_pop_up").bPopup({loadUrl:strContextPath+'/mgr/memo/CommentReg.jsp?aid='+aid});
+}
+var _commentLoading = {};
+var _commentKw = ''; // 댓글 하이라이트용 검색어 (Memos.jsp에서 설정)
+function loadComments(aid, leadcols) {
+  if (_commentLoading[aid]) return;
+  _commentLoading[aid] = true;
+  $("tr.comment-row-" + aid).remove();
+  $.post(strContextPath + "/mgr/memo/CommentList.jsp", {'aid':aid, 'leadcols':leadcols||3, 'kw':_commentKw}, function(data) {
+    $(data).insertAfter($("#memo_row_" + aid));
+  }).always(function() {
+    _commentLoading[aid] = false;
+  });
+}
+function toggleComments(aid, leadcols) {
+  var existing = $("tr.comment-row-" + aid);
+  if (existing.length > 0) {
+    existing.remove();
+    return;
+  }
+  loadComments(aid, leadcols);
+}
+function editComment(commentId, aid, linkEl, leadcols) {
+  closePopup();
+  var strDesc = encodeURIComponent($(linkEl).data('desc'));
+  $("#element_to_pop_up").bPopup({loadUrl:strContextPath+'/mgr/memo/CommentReg.jsp?aid='+aid+'&cid='+commentId+'&desc='+strDesc+'&leadcols='+(leadcols||3)});
+}
+function dropComment(commentId, aid) {
+  showCustomConfirm("댓글을 삭제하시겠습니까?", function() {
+    $.post(strContextPath + "/mgr/memo/CommentDropProc.jsp", {'cid':commentId}, function(data) {
+      if (data!="0") {
+        toast("삭제하였습니다.", 1000, function() {
+          window.location.reload();
+        });
+      } else {
+        toast("삭제하지 못했습니다. 잠시 후 다시 시도하십시오.");
+      }
+    });
+  }, function() {});
+}
+
 /*************************** NOTIFICATION **************************/
 function showMyMemoForNaviator() {
   location.href = strContextPath + '/mgr/memo/Memos.jsp?my=Y';

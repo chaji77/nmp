@@ -10,6 +10,7 @@ request.setCharacterEncoding("utf-8");
 int intActiveId = Integer.parseInt(StrUtil.nvl(request.getParameter("aid"), "0"));
 if (intActiveId==0) return;
 int intLeadCols = Integer.parseInt(StrUtil.nvl(request.getParameter("leadcols"), "3"));
+String strKw = StrUtil.nvl(request.getParameter("kw"), "");
 
 String strManagerId = (String) pageContext.getAttribute("SESS_LOGIN_ID");
 ArrayList<CommentVO> arr = new CommentBean().ACTIVE_COMMENT_LIST_PROC(intActiveId);
@@ -18,6 +19,7 @@ ArrayList<CommentVO> arr = new CommentBean().ACTIVE_COMMENT_LIST_PROC(intActiveI
 if (arr!=null && arr.size()>0) {
   for (CommentVO c : arr) {
     String strDesc = HtmlWhiteListUtil.filter(c.COMMENT_DESC).replaceAll("&quot;", "");
+    if (!strKw.equals("")) strDesc = strDesc.replace(strKw, "<mark>"+strKw+"</mark>");
     String strDescAttr = StrUtil.nvl(c.COMMENT_DESC).replaceAll("&", "&amp;").replaceAll("\"", "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 %>
     <tr class='comment-row-<%=intActiveId %>'>
