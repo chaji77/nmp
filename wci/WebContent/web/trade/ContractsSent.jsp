@@ -25,7 +25,7 @@ String strDetailPage  = "Contract.jsp";
 
 String strPage        = StrUtil.nvl(request.getParameter("page"), "1");
 String strStatus      = StrUtil.nvl(request.getParameter("status"), "000");
-String strStartYmd    = StrUtil.nvl(request.getParameter("start_ymd"), DateTimeUtil.diff(DateTimeUtil.getCurrentDate("-"), 31, "-"));
+String strStartYmd    = StrUtil.nvl(request.getParameter("start_ymd"), DateTimeUtil.diff(DateTimeUtil.getCurrentDate("-"), 365, "-"));
 String strEndYmd      = StrUtil.nvl(request.getParameter("end_ymd"), DateTimeUtil.getCurrentDate("-"));
 String strTargetCpyId = StrUtil.nvl(request.getParameter("tc"), "0");
 /*

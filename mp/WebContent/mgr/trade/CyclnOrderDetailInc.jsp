@@ -23,10 +23,9 @@ String dash(String s) {
 }
 // 숫자만 남기고 long 으로. 합계 계산용.
 long num(String s) {
-  s = StrUtil.nvl(s).replaceAll("[^0-9-]", "");
-  if (s.equals("") || s.equals("-")) return 0L;
+  s = StrUtil.nvl(s).replaceAll("[^0-9.-]", "");
   try {
-    return Long.parseLong(s);
+    return new java.math.BigDecimal(s).setScale(0, java.math.RoundingMode.HALF_UP).longValue();
   } catch (NumberFormatException e) {
     return 0L;
   }
