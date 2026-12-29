@@ -170,7 +170,7 @@ function fillData() {
   $("input[name='login_nm']").val("<%=StrUtil.input(pvo.PRS_NAME)%>");
   $("input[name='login_tel']").val("<%=StrUtil.input(pvo.PRS_TEL)%>");
   $("input[name='login_cell_tel']").val("<%=StrUtil.input(pvo.PRS_MOBILE_NO)%>");
-  $("input[name='sms_yn']").prop("checked", true);
+  $("input[name='sms_yn']").prop("checked", <%=pvo.PRS_ID.equals("0") || "1".equals(pvo.PRS_SMS)%>);
   $("input[name='login_email']").val("<%=StrUtil.input(pvo.PRS_EMAIL)%>");
   $("input[name='login_pstn']").val("<%=StrUtil.input(pvo.PRS_PSTN)%>");
   $("input[name='login_extn']").val("<%=StrUtil.input(pvo.PRS_EXTN)%>");

@@ -93,7 +93,7 @@ function fillData() {
   $("input[name='login_nm']").val("<%=pvo.PRS_NAME%>");
   $("input[name='login_tel']").val("<%=pvo.PRS_TEL %>");
   $("input[name='login_cell_tel']").val("<%=pvo.PRS_MOBILE_NO%>");
-  $("input[name='sms_yn']").prop("checked", true);
+  $("input[name='sms_yn']").prop("checked", <%="1".equals(pvo.PRS_SMS)%>);
   $("input[name='login_email']").val("<%=pvo.PRS_EMAIL%>");
   $("input[name='tax_nm']").val("<%=cvo.MPTAX_USER_NM%>");
   $("input[name='tax_email']").val("<%=cvo.MPTAX_EMAIL%>");
