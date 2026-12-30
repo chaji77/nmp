@@ -52,6 +52,8 @@ public class CyclnDAO {
           vo.PURC_PRIC    = StrUtil.nvl(rs.getString("PURC_PRIC"));
           vo.SETL_PLN_PRIC= StrUtil.nvl(rs.getString("SETL_PLN_PRIC"));
           vo.SETL_PRIC    = StrUtil.nvl(rs.getString("SETL_PRIC"));
+          vo.FEE_AMT      = StrUtil.nvl(rs.getString("FEE_AMT"));
+          vo.FEE_RATE     = StrUtil.nvl(rs.getString("FEE_RATE"));
           vo.MTR_YMD      = StrUtil.nvl(rs.getString("MTR_YMD"));
           vo.REGTIME      = StrUtil.nvl(rs.getString("REGTIME"));
           vo.PAYTIME      = StrUtil.nvl(rs.getString("PAYTIME"));
@@ -143,6 +145,7 @@ public class CyclnDAO {
           vo.SC_NAME        = StrUtil.nvl(rs.getString("SC_NAME"));
           vo.PURC_PRIC      = StrUtil.nvl(rs.getString("PURC_PRIC"));
           vo.FEE_RATE       = StrUtil.nvl(rs.getString("FEE_RATE"));
+          vo.FEE_AMT        = StrUtil.nvl(rs.getString("FEE_AMT"));
           vo.SETL_PLN_YMD   = StrUtil.nvl(rs.getString("SETL_PLN_YMD"));
           vo.TAX_ISSU_YMD   = StrUtil.nvl(rs.getString("TAX_ISSU_YMD"));
           vo.STATUS         = StrUtil.nvl(rs.getString("STATUS"));

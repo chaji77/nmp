@@ -270,7 +270,7 @@ window.addEventListener('scroll', function() {
         <li><a href='<%=request.getContextPath()%>/web/trade/ContractReg.jsp'><i class="fa-solid fa-file-signature"></i><br/>매매계약서<br/>작성</a></li>
         <%-- 건수 배지는 Navigation.jsp 의 navBadge() 를 쓴다. 0건이면 나오지 않는다. --%>
         <li><a href='<%=request.getContextPath()%>/web/trade/ContractsReceived.jsp'><%=navBadge(pageContext.getAttribute("RECEIVED_CONTRACT"))%><i class="fa-solid fa-receipt"></i><br/>받은 계약서</a></li>
-        <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrders.jsp?role=B'><%=navBadge(pageContext.getAttribute("CYCLN_BUYER_WAIT"))%><i class="fa-solid fa-file-export"></i><br/>싸이클론<br/>발주계약서</a></li>
+        <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrders.jsp?role=B'><i class="fa-solid fa-file-export"></i><br/>싸이클론<br/>발주계약서 작성</a></li>
         <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrders.jsp?role=S'><%=navBadge(pageContext.getAttribute("CYCLN_SELLER_WAIT"))%><i class="fa-solid fa-file-import"></i><br/>싸이클론<br/>납품내역확인</a></li>
         <li class='mobile_hide'><a href='<%=request.getContextPath()%>/web/customer/guide/BankWorkTime.jsp'><i class="fa-solid fa-clock"></i><br/>인터넷 뱅킹<br/>시간 확인</a></li>
         <li><a href='<%=request.getContextPath()%>/web/customer/'><i class="fa-solid fa-person-circle-question"></i><br/>도움이 필요<br/>하세요?</a></li>

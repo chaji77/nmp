@@ -35,6 +35,20 @@ String won(String s) {
   }
   return StrUtil.addComma(s);
 }
+// 수수료(율). '1,000원' 아래 줄에 '(0.165%)' 를 둔다.
+// 수수료가 없으면(CL100 미수신) '-', 율이 없으면(결제금액 0) 금액만 보인다.
+String fee(String strAmt, String strRate) {
+  strAmt  = StrUtil.nvl(strAmt).trim();
+  strRate = StrUtil.nvl(strRate).trim();
+  if (strAmt.equals("")) return "-";
+  String strFee = won(strAmt) + "원";
+  if (strRate.equals("")) return strFee;
+  try {
+    return strFee + "<span class='sub'>(" + new BigDecimal(strRate).stripTrailingZeros().toPlainString() + "%)</span>";
+  } catch (NumberFormatException e) {
+    return strFee;
+  }
+}
 %>
 <%
 request.setCharacterEncoding("utf-8");
@@ -185,6 +199,7 @@ for (String[] f : CyclnOrderVO.SEND_FILTERS) {
       <th class='left'>요청납기일<span class='sub'>만기일</span></th>
       <th class='right'>발주계약금액<span class='sub'>결제예정금액</span></th>
       <th class='right'>실결제금액</th>
+      <th class='right'>수수료(율)</th>
       <th class='left'>등록일시<span class='sub'>결제일시</span></th>
       <th class='left'>상태</th>
       <th class='center'>바로가기</th>
@@ -205,13 +220,14 @@ if (arr!=null && arr.size()>0) {
       <td class='left'><%=dash(ymd(vo.REQDLVDATE))%><span class='sub'><%=dash(ymd(vo.MTR_YMD))%></span></td>
       <td class='right'><%=won(vo.PURC_PRIC)%><span class='sub'><%=won(vo.SETL_PLN_PRIC)%></span></td>
       <td class='right'><%=won(vo.SETL_PRIC)%></td>
+      <td class='right'><%=fee(vo.FEE_AMT, vo.FEE_RATE)%></td>
       <td class='left'><%=dash(ymdhm(vo.REGTIME))%><span class='sub'><%=dash(ymdhm(vo.PAYTIME))%></span></td>
       <td class='left' style='color:<%=vo.getOrderStatusColor()%>;'><%=vo.getStepStatusNm()%></td>
       <td class='center'><a href='CyclnOrderPerCpy.jsp?orderno=<%=vo.ORDERNO%>&cpy_id=<%=strCpyId%>' class='btn white'>자세히</a></td>
     </tr>
 <%
   }
-} else out.println("<tr><td colspan='9' class='noentry'>검색조건에 맞는 거래가 없습니다.</td></tr>");
+} else out.println("<tr><td colspan='10' class='noentry'>검색조건에 맞는 거래가 없습니다.</td></tr>");
 %>
   </tbody>
 </table>

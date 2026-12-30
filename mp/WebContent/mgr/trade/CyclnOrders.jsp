@@ -17,14 +17,18 @@ String dash(String s) {
   s = StrUtil.nvl(s).trim();
   return s.equals("") ? "-" : s;
 }
-// 000.110 형태의 수수료율을 0.11% 로 다듬는다.
-String rate(String s) {
-  s = StrUtil.nvl(s).trim();
-  if (s.equals("")) return "";
+// 수수료(율). 칸 너비를 늘리지 않도록 '1,000원' 아래 줄에 '(0.165%)' 를 둔다.
+// 수수료가 없으면(CL100 미수신) '-', 율이 없으면(결제금액 0) 금액만 보인다.
+String fee(String strAmt, String strRate) {
+  strAmt  = StrUtil.nvl(strAmt).trim();
+  strRate = StrUtil.nvl(strRate).trim();
+  if (strAmt.equals("")) return "-";
+  String strFee = StrUtil.addComma(strAmt) + "원";
+  if (strRate.equals("")) return strFee;
   try {
-    return new java.math.BigDecimal(s).stripTrailingZeros().toPlainString() + "%";
+    return strFee + "<br>(" + new java.math.BigDecimal(strRate).stripTrailingZeros().toPlainString() + "%)";
   } catch (NumberFormatException e) {
-    return s;
+    return strFee;
   }
 }
 %>
@@ -174,7 +178,7 @@ for (String[] f : CyclnOrderVO.SEND_FILTERS) {
       <th class='left'>납품기한</th>
       <th class='left'>구매기업<span class='sub' style='margin-top:5px;'>판매기업</span></th>
       <th class='right'>매매금액</th>
-      <th class='right'>수수료율</th>
+      <th class='right'>수수료(율)</th>
       <th class='left'>결제예정일</th>
       <th class='left'>세금계산서 발행일</th>
       <th class='left'>상태</th>
@@ -193,7 +197,7 @@ if (arr!=null && arr.size()>0) {
       <td class='left'><%=ymd(vo.REQDLVDATE)%></td>
       <td class='left'><%=dash(vo.BC_NAME)%><span class='sub'><%=dash(vo.SC_NAME)%></span></td>
       <td class='right'><%=StrUtil.addComma(vo.PURC_PRIC)%></td>
-      <td class='right'><%=rate(vo.FEE_RATE)%></td>
+      <td class='right'><%=fee(vo.FEE_AMT, vo.FEE_RATE)%></td>
       <td class='left'><%=ymd(vo.SETL_PLN_YMD)%></td>
       <td class='left'><%=ymd(vo.TAX_ISSU_YMD)%></td>
       <td class='left' style='color:<%=vo.getOrderStatusColor()%>;'><%=vo.getStepStatusNm()%></td>

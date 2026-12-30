@@ -101,7 +101,8 @@ $(window).on('resize', function(){
         </li>
         <li class='navigation-li-col'>
           <ul class='nav-003'><!-- 싸이클론 -->
-            <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrders.jsp?role=B'>발주계약서<%=navBadge(pageContext.getAttribute("CYCLN_BUYER_WAIT"))%></a></li>
+            <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrderReg.jsp'>발주계약서 작성</a></li>
+            <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrders.jsp?role=B'>발주계약서 목록<%=navBadge(pageContext.getAttribute("CYCLN_BUYER_WAIT"))%></a></li>
             <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrders.jsp?role=S'>납품내역관리<%=navBadge(pageContext.getAttribute("CYCLN_SELLER_WAIT"))%></a></li> 
           </ul>
         </li>

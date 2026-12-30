@@ -19,12 +19,17 @@ public class MemoDAO {
     ResultSet rs = null;
     ArrayList<MemoVO> arr = new ArrayList<>();
     try {
-      ps = new WrapPreparedStatementUtil(conn, "EXEC DBO.ACTIVE_MANAGEMENT_LIST_PER_CPY_ID_PROC ?, ?, ?, ?;");
+      // 내용검색어: 25자 제한 후 LIKE 와일드카드 이스케이프 (이스케이프 후 최대 50자 = @KW NVARCHAR(50))
+      String strKw = StrUtil.nvl(pvo.ACTIVE_DESC);
+      if (strKw.length() > 25) strKw = strKw.substring(0, 25);
+      strKw = strKw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_").replace("[", "\\[");
+      ps = new WrapPreparedStatementUtil(conn, "EXEC DBO.ACTIVE_MANAGEMENT_LIST_PER_CPY_ID_PROC ?, ?, ?, ?, ?;");
       int i = 0;
       ps.setInt(++i, pvo.PAGE);
       ps.setInt(++i, pvo.ROW_CNT);
       ps.setInt(++i, pvo.CPY_ID);
       ps.setString(++i, StrUtil.nvl(pvo.TO_USER_ID));
+      ps.setString(++i, strKw);
       logger.debug(ps.getQueryString());
       rs = ps.executeQuery();
       if (rs!=null) {

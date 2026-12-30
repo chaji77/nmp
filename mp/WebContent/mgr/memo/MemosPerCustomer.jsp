@@ -21,6 +21,7 @@ MemoVO pvo  = new MemoVO();
 pvo.PAGE    = Integer.parseInt(StrUtil.nvl(request.getParameter("page"), "1"));
 pvo.ROW_CNT = 20;
 pvo.CPY_ID  = intCpyId;
+pvo.ACTIVE_DESC = StrUtil.nvl(request.getParameter("kw"));
 
 ArrayList<CodeVO> arrCodes = CodeBean.C_CODE_PROC("ACTIVE_MANAGEMENT.ACTIVE_KIND");
 ArrayList<MemoVO> arr = new MemoBean().ACTIVE_MANAGEMENT_LIST_PER_CPY_ID_PROC(pvo);
@@ -62,6 +63,7 @@ function dropMemo(aid) {
 }
 
 $(document).ready(function(){
+  _commentKw = document.frmSearch.kw.defaultValue; // 검색어로 댓글 하이라이트
 <%
 if (arr!=null && arr.size()>0) {
   for (MemoVO t : arr) {
@@ -79,11 +81,6 @@ if (arr!=null && arr.size()>0) {
 <!-- // page head block -->
 <%@ include file="../Navigation.jsp" %>
 
-<form name='frmSearch' method="post" autocomplete="off">
-<input type='hidden' name='cpy_id' value='<%=strCpyId%>'>
-<input type='hidden' name='page' value='<%=pvo.PAGE%>'>
-</form>
-
 <div class='page-title-block memo-page'>
   <span class='title'>메모(상담)</span>
   <span class='more'>
@@ -96,6 +93,11 @@ if (arr!=null && arr.size()>0) {
   <jsp:param name="menuidx" value="5" />
 </jsp:include>
 
+<form name='frmSearch' method="post" autocomplete="off" style='text-align:right;white-space:nowrap;margin:10px 0 5px;'>
+<input type='hidden' name='cpy_id' value='<%=strCpyId%>'>
+<input type='hidden' name='page' value='<%=pvo.PAGE%>'>
+내용검색 : <input type='search' name='kw' style='display:inline-block;width:200px;' onchange='goPage(1);' value='<%=StrUtil.input(pvo.ACTIVE_DESC).replaceAll("<", "&lt;").replaceAll(">", "&gt;")%>' maxlength='25'>
+</form>
 
 <table class='detail'>
   <thead>
@@ -120,6 +122,7 @@ if (arr!=null && arr.size()>0) {
       }
     }
     String strDesc = HtmlWhiteListUtil.filter(t.ACTIVE_DESC).replaceAll("&quot;", "");
+    if (!pvo.ACTIVE_DESC.equals("")) strDesc = strDesc.replace(pvo.ACTIVE_DESC, "<mark>"+pvo.ACTIVE_DESC+"</mark>");
     String toUser  = StrUtil.nvl(t.TO_USER_NM, "");
     if (!toUser.equals("")) toUser = "<span class='to'><i class='fa-solid fa-location-dot'></i> "+toUser+"</span> ";
 %>

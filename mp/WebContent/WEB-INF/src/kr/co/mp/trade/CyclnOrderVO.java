@@ -10,7 +10,8 @@ public class CyclnOrderVO extends CommonVO {
   public String BC_NAME;      // 구매사명
   public String SC_NAME;      // 판매사명
   public String PURC_PRIC;    // 구매금액(CL080)
-  public String FEE_RATE;     // 수수료율(CL090)
+  public String FEE_RATE;     // 수수료율(CL100)
+  public String FEE_AMT;      // 수수료금액(CL100)
   public String SETL_PLN_YMD; // 결제예정일(CL090)
   public String TAX_ISSU_YMD; // 세금계산서발행일(CL090)
   public String MTR_YMD;      // 만기일(CL100)
