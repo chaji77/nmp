@@ -62,6 +62,13 @@ ul.direct-links>li>a:hover {color:#072;cursor:pointer;}
 ul.direct-links>li i {font-size:4em;margin-top:0px;line-height:1.6em;}
 ul.direct-links>li i:hover {font-size:4.2em;margin-bottom:20px;color:white;background-color:#072;padding:0 20px;border-radius:10px;}
 
+/* 아이콘 아래 글자(CYCLN)까지 함께 반전되도록 호버 효과를 아이콘 대신 감싼 span 에 준다. */
+ul.direct-links span.icon-cycln {position:relative;display:inline-block;border-radius:10px;}
+ul.direct-links span.icon-cycln b {position:absolute;right:0;bottom:2px;font-size:0.8em;letter-spacing:1px;pointer-events:none;}
+ul.direct-links span.icon-cycln:hover {color:white;background-color:#072;padding:0 20px;}
+ul.direct-links span.icon-cycln:hover i {font-size:4.2em;}
+ul.direct-links span.icon-cycln:hover b {right:20px;} /* 호버 시 생기는 좌우 여백만큼 안쪽으로 둬서 아이콘 오른쪽 끝을 유지한다. */
+ul.direct-links span.icon-cycln i:hover {margin-bottom:0;background-color:transparent;padding:0;}
 ul.direct-links span.nav-badge {position:absolute;top:10px;right:12px;z-index:1;font-size:0.9em;font-weight:bold;pointer-events:none;}
 span.due-date {background-color:#33aa57;color:white;padding:3px 5px;border-radius:3px;}
 
@@ -270,8 +277,8 @@ window.addEventListener('scroll', function() {
         <li><a href='<%=request.getContextPath()%>/web/trade/ContractReg.jsp'><i class="fa-solid fa-file-signature"></i><br/>매매계약서<br/>작성</a></li>
         <%-- 건수 배지는 Navigation.jsp 의 navBadge() 를 쓴다. 0건이면 나오지 않는다. --%>
         <li><a href='<%=request.getContextPath()%>/web/trade/ContractsReceived.jsp'><%=navBadge(pageContext.getAttribute("RECEIVED_CONTRACT"))%><i class="fa-solid fa-receipt"></i><br/>받은 계약서</a></li>
-        <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrders.jsp?role=B'><i class="fa-solid fa-file-export"></i><br/>싸이클론<br/>발주계약서 작성</a></li>
-        <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrders.jsp?role=S'><%=navBadge(pageContext.getAttribute("CYCLN_SELLER_WAIT"))%><i class="fa-solid fa-file-import"></i><br/>싸이클론<br/>납품내역확인</a></li>
+        <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrderReg.jsp'><span class='icon-cycln'><i class="fa-solid fa-file-signature"></i><b>CYCLN</b></span><br/>싸이클론<br/>발주계약서 작성</a></li>
+        <li><a href='<%=request.getContextPath()%>/web/trade/CyclnOrders.jsp?role=S'><%=navBadge(pageContext.getAttribute("CYCLN_SELLER_WAIT"))%><span class='icon-cycln'><i class="fa-solid fa-file-import"></i><b>CYCLN</b></span><br/>싸이클론<br/>납품내역확인</a></li>
         <li class='mobile_hide'><a href='<%=request.getContextPath()%>/web/customer/guide/BankWorkTime.jsp'><i class="fa-solid fa-clock"></i><br/>인터넷 뱅킹<br/>시간 확인</a></li>
         <li><a href='<%=request.getContextPath()%>/web/customer/'><i class="fa-solid fa-person-circle-question"></i><br/>도움이 필요<br/>하세요?</a></li>
         <!-- li class='mobile_hide'><a href='<%=request.getContextPath()%>/web/customer/download/Downloads.jsp'><i class="fa-solid fa-cloud-arrow-down"></i><br/>필수프로그램<br/>다운로드</a></li -->
